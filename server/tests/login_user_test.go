@@ -35,8 +35,8 @@ func TestUserLoginWithValidCredentials(t *testing.T) {
 	hash, err := bcrypt.GenerateFromPassword([]byte("112233"), bcrypt.DefaultCost)
 	require.NoError(t, err, "failed to hash test password")
 
-	_, err = pool.Exec(ctx, `INSERT INTO users (username, first_name, last_name, email, password_hash)
-    VALUES ($1, $2, $3, $4, $5)`, "testuser1", "TestFirstName", "TestLastName", "testuser1@example.com", string(hash))
+	_, err = pool.Exec(ctx, `INSERT INTO users (username, full_name, email, password_hash)
+    VALUES ($1, $2, $3, $4)`, "testuser1", "Test User", "testuser1@example.com", string(hash))
 	require.NoError(t, err, "failed to insert test user")
 
 	queries := sqlc.New(pool)
@@ -73,8 +73,8 @@ func TestUserLoginWithInvalidCredentials(t *testing.T) {
 	hash, err := bcrypt.GenerateFromPassword([]byte("112233"), bcrypt.DefaultCost)
 	require.NoError(t, err, "failed to hash test password")
 
-	_, err = pool.Exec(ctx, `INSERT INTO users (username, first_name, last_name, email, password_hash)
-    VALUES ($1, $2, $3, $4, $5)`, "testuser1", "TestFirstName", "TestLastName", "testuser1@example.com", string(hash))
+	_, err = pool.Exec(ctx, `INSERT INTO users (username, full_name, email, password_hash)
+    VALUES ($1, $2, $3, $4)`, "testuser1", "Test User", "testuser1@example.com", string(hash))
 	require.NoError(t, err, "failed to insert test user")
 
 	queries := sqlc.New(pool)

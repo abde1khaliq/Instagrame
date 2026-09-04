@@ -19,10 +19,10 @@ type Session struct {
 type User struct {
 	ID           int32            `json:"id"`
 	Username     string           `json:"username"`
-	FirstName    string           `json:"first_name"`
-	LastName     string           `json:"last_name"`
 	Email        string           `json:"email"`
 	PasswordHash string           `json:"password_hash"`
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
 	UpdatedAt    pgtype.Timestamp `json:"updated_at"`
+	Bio          pgtype.Text      `json:"bio"`
+	FullName     string           `json:"full_name"`
 }
