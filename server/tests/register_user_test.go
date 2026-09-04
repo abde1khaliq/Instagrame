@@ -35,10 +35,10 @@ func TestRegisterUserWithValidData(t *testing.T) {
 	queries := sqlc.New(pool)
 
 	router := gin.New()
-	router.POST("/users", services.RegisterUser(queries))
+	router.POST("/user/register", services.RegisterUser(queries))
 
 	body := `{"username":"testuser1","first_name":"Test","last_name":"User","email":"testuser1@example.com","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/users", strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -72,10 +72,10 @@ func TestRegisterUserWithExistingUsername(t *testing.T) {
 	queries := sqlc.New(pool)
 
 	router := gin.New()
-	router.POST("/users", services.RegisterUser(queries))
+	router.POST("/user/register", services.RegisterUser(queries))
 
 	body := `{"username":"testuser1","first_name":"Test","last_name":"User","email":"testuser1@example.com","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/users", strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -109,10 +109,10 @@ func TestRegisterUserWithExistingEmail(t *testing.T) {
 	queries := sqlc.New(pool)
 
 	router := gin.New()
-	router.POST("/users", services.RegisterUser(queries))
+	router.POST("/user/register", services.RegisterUser(queries))
 
 	body := `{"username":"testuser1","first_name":"Test","last_name":"User","email":"testuser1@example.com","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/users", strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -139,10 +139,10 @@ func TestRegisterUserWithInvalidData(t *testing.T) {
 	queries := sqlc.New(pool)
 
 	router := gin.New()
-	router.POST("/users", services.RegisterUser(queries))
+	router.POST("/user/register", services.RegisterUser(queries))
 
 	body := `{"username":"","first_name":"Test","last_name":"User","email":"invalid-email","password":"short"}`
-	req := httptest.NewRequest(http.MethodPost, "/users", strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
