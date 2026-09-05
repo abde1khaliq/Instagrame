@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Roboto } from "next/font/google";
+import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   ChevronRight,
@@ -110,8 +111,129 @@ function ProfileRow({ username }: { username: string }) {
   );
 }
 
+function FieldLabel({
+  children,
+  htmlFor,
+}: {
+  children: React.ReactNode;
+  htmlFor?: string;
+}) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="block text-sm font-semibold text-auth-foreground"
+    >
+      {children}
+    </label>
+  );
+}
+
+function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      {...props}
+      className="w-full rounded-xl border border-auth-border bg-auth-input px-4 py-3 text-sm text-auth-foreground placeholder:text-auth-muted outline-none transition-colors focus:border-auth-muted focus:bg-auth-input-focus"
+    />
+  );
+}
+
 function LoginComponent() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [showOtherProfile, setShowOtherProfile] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+
+    const formData = new FormData(e.currentTarget);
+    const emailVal = (email || (formData.get("email") as string) || "").trim();
+    const passwordVal = password || (formData.get("password") as string) || "";
+
+    if (!emailVal || !passwordVal) {
+      setError("Please enter both email and password.");
+      return;
+    }
+
+    const payload = {
+      email: emailVal,
+      password: passwordVal,
+    };
+
+    setIsLoading(true);
+
+    try {
+      const baseUrl = (
+        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080"
+      ).replace(/\/+$/, "");
+
+      const endpoint = baseUrl.endsWith("/api")
+        ? `${baseUrl}/users/login`
+        : `${baseUrl}/api/users/login`;
+
+      let response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      if (response.status === 404 && !baseUrl.endsWith("/api")) {
+        const fallbackEndpoint = `${baseUrl}/users/login`;
+        const fallbackResponse = await fetch(fallbackEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+        if (fallbackResponse.status !== 404) {
+          response = fallbackResponse;
+        }
+      }
+
+      if (response.ok) {
+        const data = await response.json().catch(() => null);
+        try {
+          const username = data?.user?.username || emailVal;
+          const fullName = data?.user?.full_name || username;
+          const existing = JSON.parse(
+            localStorage.getItem("one_tap_storage") || "[]"
+          );
+          const accounts = Array.isArray(existing) ? existing : [];
+          if (
+            !accounts.some((acc: SavedAccount) =>
+              typeof acc === "string"
+                ? acc === username
+                : acc.username === username
+            )
+          ) {
+            accounts.push({ username, name: fullName });
+            localStorage.setItem("one_tap_storage", JSON.stringify(accounts));
+            window.dispatchEvent(new Event("storage"));
+          }
+        } catch {
+          // ignore localStorage parsing errors
+        }
+
+        router.push("/");
+        router.refresh();
+      } else {
+        const data = await response.json().catch(() => null);
+        setError(data?.error || "Invalid email or password.");
+      }
+    } catch {
+      setError("Unable to connect to server. Please check your network and try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const rawStorage = useSyncExternalStore(
     subscribeStorage,
     getOneTapSnapshot,
@@ -200,29 +322,66 @@ function LoginComponent() {
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col gap-3">
-                  <button
-                    type="button"
-                    className="w-full rounded-full bg-auth-primary py-3 text-sm font-semibold text-auth-primary-foreground transition-opacity hover:opacity-90 active:opacity-80"
-                  >
-                    Sign in
-                  </button>
-                  <Link
-                    href="/register"
-                    className="w-full rounded-full border border-auth-primary py-3 text-center text-sm font-semibold text-auth-primary transition-colors hover:bg-auth-primary/10"
-                  >
-                    Create new account
-                  </Link>
-                  {hasSavedAccounts && showOtherProfile && (
-                    <button
-                      type="button"
-                      onClick={() => setShowOtherProfile(false)}
-                      className="pt-2 text-center text-xs font-medium text-auth-muted transition-colors hover:text-auth-foreground"
-                    >
-                      Back to saved accounts
-                    </button>
+                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                  {error && (
+                    <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-center text-sm font-medium text-destructive">
+                      {error}
+                    </div>
                   )}
-                </div>
+
+                  <div className="flex flex-col gap-2">
+                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <TextInput
+                      id="email"
+                      name="email"
+                      type="email"
+                      placeholder="Email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <TextInput
+                      id="password"
+                      name="password"
+                      type="password"
+                      placeholder="Password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="mt-2 flex flex-col gap-3">
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full rounded-full bg-auth-primary py-3 text-sm font-semibold text-auth-primary-foreground transition-opacity hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isLoading ? "Signing in..." : "Sign in"}
+                    </button>
+                    <Link
+                      href="/register"
+                      className="w-full rounded-full border border-auth-primary py-3 text-center text-sm font-semibold text-auth-primary transition-colors hover:bg-auth-primary/10"
+                    >
+                      Create new account
+                    </Link>
+                    {hasSavedAccounts && showOtherProfile && (
+                      <button
+                        type="button"
+                        onClick={() => setShowOtherProfile(false)}
+                        className="pt-2 text-center text-xs font-medium text-auth-muted transition-colors hover:text-auth-foreground"
+                      >
+                        Back to saved accounts
+                      </button>
+                    )}
+                  </div>
+                </form>
               )}
 
               <div className="mt-10 flex items-center justify-center gap-1.5 text-xs text-auth-muted">

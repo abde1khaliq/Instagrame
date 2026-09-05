@@ -3,9 +3,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
 @theme inline {
-  --font-sans: var(--font-roboto), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: var(--font-geist-mono);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -56,7 +68,16 @@
   --color-auth-primary-foreground: var(--auth-primary-foreground);
   --color-auth-secondary: var(--auth-secondary);
   --color-auth-link: var(--auth-link);
+  --color-home-background: var(--home-background);
+  --color-home-foreground: var(--home-foreground);
+  --color-home-muted: var(--home-muted);
+  --color-home-border: var(--home-border);
+  --color-home-surface: var(--home-surface);
+  --color-home-surface-hover: var(--home-surface-hover);
+  --color-home-primary: var(--home-primary);
+  --color-home-primary-foreground: var(--home-primary-foreground);
 }
+
 
 :root {
   --radius: 0.625rem;
@@ -73,7 +94,16 @@
   --auth-primary-foreground: oklch(0.98 0 0);
   --auth-secondary: oklch(0.32 0.01 260);
   --auth-link: oklch(0.7 0.16 245);
+  --home-background: oklch(0.08 0.005 260);
+  --home-foreground: oklch(0.98 0.005 260);
+  --home-muted: oklch(0.65 0.01 260);
+  --home-border: oklch(0.2 0.01 260);
+  --home-surface: oklch(0.14 0.01 260);
+  --home-surface-hover: oklch(0.18 0.01 260);
+  --home-primary: oklch(0.58 0.2 255);
+  --home-primary-foreground: oklch(0.98 0 0);
   --card: oklch(1 0 0);
+
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
@@ -150,3 +180,15 @@
     color: var(--color-foreground);
   }
 }
+
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+

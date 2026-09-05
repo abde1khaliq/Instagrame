@@ -25,4 +25,5 @@ type User struct {
 	UpdatedAt    pgtype.Timestamp `json:"updated_at"`
 	Bio          pgtype.Text      `json:"bio"`
 	FullName     string           `json:"full_name"`
+	Birthday     pgtype.Date      `json:"birthday"`
 }
