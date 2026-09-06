@@ -26,6 +26,11 @@ type loginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
+type updateUserRequest struct {
+	Username *string `json:"username"`
+	FullName *string `json:"full_name"`
+}
+
 func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var form registerRequest
@@ -53,6 +58,12 @@ func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
 				return
 			}
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+			return
+		}
+
+		_, err = queries.CreateProfile(c.Request.Context(), user.ID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "an error has occured while creating a profile."})
 			return
 		}
 
@@ -107,5 +118,66 @@ func LoginUser(queries *sqlc.Queries) gin.HandlerFunc {
 
 		user.PasswordHash = ""
 		c.JSON(http.StatusOK, gin.H{"user": user})
+	}
+}
+
+func EditUser(queries *sqlc.Queries) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userIDVal, exists := c.Get("user_id")
+		if !exists {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "user context missing"})
+			return
+		}
+		userID := userIDVal.(int32)
+
+		var req updateUserRequest
+		if err := c.ShouldBindJSON(&req); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		var usernameParam, fullNameParam pgtype.Text
+		if req.Username != nil {
+			usernameParam = pgtype.Text{String: *req.Username, Valid: true}
+		}
+		if req.FullName != nil {
+			fullNameParam = pgtype.Text{String: *req.FullName, Valid: true}
+		}
+
+		user, err := queries.UpdateUser(c.Request.Context(), sqlc.UpdateUserParams{
+			ID:       userID,
+			Username: usernameParam,
+			FullName: fullNameParam,
+		})
+		if err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+				c.JSON(http.StatusConflict, gin.H{"error": "username or email already taken"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update user"})
+			return
+		}
+
+		user.PasswordHash = ""
+		c.JSON(http.StatusOK, user)
+	}
+}
+
+func GetMe(queries *sqlc.Queries) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userIDVal, exists := c.Get("user_id")
+		if !exists {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "user context missing"})
+			return
+		}
+		userID := userIDVal.(int32)
+
+		user, err := queries.GetUserById(c.Request.Context(), userID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "user doesnt exist"})
+		}
+
+		c.JSON(http.StatusOK, user)
 	}
 }

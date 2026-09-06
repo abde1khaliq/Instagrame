@@ -8,6 +8,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Profile struct {
+	ID        int32              `json:"id"`
+	UserID    int32              `json:"user_id"`
+	Bio       pgtype.Text        `json:"bio"`
+	Birthday  pgtype.Date        `json:"birthday"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Session struct {
 	ID        int32              `json:"id"`
 	UserID    int32              `json:"user_id"`
@@ -23,7 +32,5 @@ type User struct {
 	PasswordHash string           `json:"password_hash"`
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
 	UpdatedAt    pgtype.Timestamp `json:"updated_at"`
-	Bio          pgtype.Text      `json:"bio"`
 	FullName     string           `json:"full_name"`
-	Birthday     pgtype.Date      `json:"birthday"`
 }

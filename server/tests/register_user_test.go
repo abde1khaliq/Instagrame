@@ -37,7 +37,7 @@ func TestRegisterUserWithValidData(t *testing.T) {
 	router := gin.New()
 	router.POST("/user/register", services.RegisterUser(queries))
 
-	body := `{"username":"testuser1","full_name":"Test User","email":"testuser1@example.com","password":"password123","birthday":"1995-03-15"}`
+	body := `{"username":"testuser1","full_name":"Test User","email":"testuser1@example.com","password":"password123"}`
 	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -64,9 +64,9 @@ func TestRegisterUserWithExistingUsername(t *testing.T) {
 	})
 
 	_, err = pool.Exec(ctx, `
-		INSERT INTO users (username, full_name, email, password_hash, birthday)
-		VALUES ($1, $2, $3, $4, $5)`,
-		"testuser1", "Test User", "testuser1@example.com", "password123", "1995-03-15")
+		INSERT INTO users (username, full_name, email, password_hash)
+		VALUES ($1, $2, $3, $4)`,
+		"testuser1", "Test User", "testuser1@example.com", "password123")
 	require.NoError(t, err, "failed to seed existing user")
 
 	queries := sqlc.New(pool)
@@ -74,7 +74,7 @@ func TestRegisterUserWithExistingUsername(t *testing.T) {
 	router := gin.New()
 	router.POST("/user/register", services.RegisterUser(queries))
 
-	body := `{"username":"testuser1","full_name":"Test User","email":"testuser1@example.com","password":"password123","birthday":"1995-03-15"}`
+	body := `{"username":"testuser1","full_name":"Test User","email":"testuser1@example.com","password":"password123"}`
 	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -101,9 +101,9 @@ func TestRegisterUserWithExistingEmail(t *testing.T) {
 	})
 
 	_, err = pool.Exec(ctx, `
-		INSERT INTO users (username, full_name, email, password_hash, birthday)
-		VALUES ($1, $2, $3, $4, $5)`,
-		"testuser1", "Test User", "testuser1@example.com", "password123", "1995-03-15")
+		INSERT INTO users (username, full_name, email, password_hash)
+		VALUES ($1, $2, $3, $4)`,
+		"testuser1", "Test User", "testuser1@example.com", "password123")
 	require.NoError(t, err, "failed to seed existing user")
 
 	queries := sqlc.New(pool)
@@ -111,7 +111,7 @@ func TestRegisterUserWithExistingEmail(t *testing.T) {
 	router := gin.New()
 	router.POST("/user/register", services.RegisterUser(queries))
 
-	body := `{"username":"testuser1","full_name":"Test User","email":"testuser1@example.com","password":"password123","birthday":"1995-03-15"}`
+	body := `{"username":"testuser1","full_name":"Test User","email":"testuser1@example.com","password":"password123"}`
 	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -141,7 +141,7 @@ func TestRegisterUserWithInvalidData(t *testing.T) {
 	router := gin.New()
 	router.POST("/user/register", services.RegisterUser(queries))
 
-	body := `{"username":"testuser1","full_name":"Test User","email":"testuser.com","password":"password123","birthday":"1995-03-15"}`
+	body := `{"username":"testuser1","full_name":"Test User","email":"testuser.com","password":"password123"}`
 	req := httptest.NewRequest(http.MethodPost, "/user/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
