@@ -76,8 +76,10 @@
   --color-home-surface-hover: var(--home-surface-hover);
   --color-home-primary: var(--home-primary);
   --color-home-primary-foreground: var(--home-primary-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-icon-dim: var(--icon-dim);
+  --color-link: var(--link);
 }
-
 
 :root {
   --radius: 0.625rem;
@@ -133,6 +135,29 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --radius: 0.5rem;
+  --background: oklch(0.165 0.012 250);
+  --foreground: oklch(0.97 0.003 250);
+  --card: oklch(0.165 0.012 250);
+  --card-foreground: oklch(0.97 0.003 250);
+  --popover: oklch(0.19 0.012 250);
+  --popover-foreground: oklch(0.97 0.003 250);
+  --primary: oklch(0.97 0.003 250);
+  --primary-foreground: oklch(0.165 0.012 250);
+  --secondary: oklch(0.24 0.012 250);
+  --secondary-foreground: oklch(0.97 0.003 250);
+  --muted: oklch(0.24 0.012 250);
+  --muted-foreground: oklch(0.65 0.015 250);
+  --accent: oklch(0.24 0.012 250);
+  --accent-foreground: oklch(0.97 0.003 250);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.97 0.003 250);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.6 0.05 250);
+  --surface-raised: oklch(0.24 0.012 250);
+  --icon-dim: oklch(0.75 0.01 250);
+  --link: oklch(0.62 0.19 255);
 }
 
 .dark {
@@ -168,6 +193,26 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --background: oklch(0.165 0.012 250);
+  --foreground: oklch(0.97 0.003 250);
+  --card: oklch(0.165 0.012 250);
+  --card-foreground: oklch(0.97 0.003 250);
+  --popover: oklch(0.19 0.012 250);
+  --popover-foreground: oklch(0.97 0.003 250);
+  --primary: oklch(0.97 0.003 250);
+  --primary-foreground: oklch(0.165 0.012 250);
+  --secondary: oklch(0.24 0.012 250);
+  --secondary-foreground: oklch(0.97 0.003 250);
+  --muted: oklch(0.24 0.012 250);
+  --muted-foreground: oklch(0.65 0.015 250);
+  --accent: oklch(0.24 0.012 250);
+  --accent-foreground: oklch(0.97 0.003 250);
+  --destructive-foreground: oklch(0.97 0.003 250);
+  --border: oklch(1 0 0 / 14%);
+  --ring: oklch(0.6 0.05 250);
+  --surface-raised: oklch(0.24 0.012 250);
+  --icon-dim: oklch(0.75 0.01 250);
+  --link: oklch(0.62 0.19 255);
 }
 
 @layer base {
@@ -178,9 +223,11 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+      sans-serif;
   }
 }
-
 
 @layer utilities {
   .scrollbar-hide {
@@ -191,4 +238,3 @@
     display: none;
   }
 }
-
