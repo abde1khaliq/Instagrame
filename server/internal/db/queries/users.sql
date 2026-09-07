@@ -1,6 +1,6 @@
 -- name: CreateUser :one
-INSERT INTO users (username, full_name, email, password_hash)
-VALUES ($1, $2, $3, $4)
+INSERT INTO users (username, profile_id, full_name, email, password_hash)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING *;
 
 -- name: GetUserByEmail :one

@@ -45,8 +45,15 @@ func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
 			return
 		}
 
+		profile, err := queries.CreateProfile(c.Request.Context())
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "an error has occured while creating a profile."})
+			return
+		}
+
 		user, err := queries.CreateUser(c.Request.Context(), sqlc.CreateUserParams{
 			Username:     form.Username,
+			ProfileID:    profile.ID,
 			FullName:     form.FullName,
 			Email:        form.Email,
 			PasswordHash: string(hash),
@@ -58,12 +65,6 @@ func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
 				return
 			}
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
-			return
-		}
-
-		_, err = queries.CreateProfile(c.Request.Context(), user.ID)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "an error has occured while creating a profile."})
 			return
 		}
 
@@ -121,7 +122,7 @@ func LoginUser(queries *sqlc.Queries) gin.HandlerFunc {
 	}
 }
 
-func EditUser(queries *sqlc.Queries) gin.HandlerFunc {
+func EditMyUser(queries *sqlc.Queries) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userIDVal, exists := c.Get("user_id")
 		if !exists {
@@ -164,7 +165,7 @@ func EditUser(queries *sqlc.Queries) gin.HandlerFunc {
 	}
 }
 
-func GetMe(queries *sqlc.Queries) gin.HandlerFunc {
+func GetMyUser(queries *sqlc.Queries) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userIDVal, exists := c.Get("user_id")
 		if !exists {
@@ -177,6 +178,8 @@ func GetMe(queries *sqlc.Queries) gin.HandlerFunc {
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "user doesnt exist"})
 		}
+
+		user.PasswordHash = ""
 
 		c.JSON(http.StatusOK, user)
 	}

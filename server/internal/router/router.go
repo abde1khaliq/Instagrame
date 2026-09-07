@@ -28,6 +28,7 @@ func Setup(queries *sqlc.Queries) *gin.Engine {
 
 	apiGroup := r.Group("/api")
 	api.UserRoutes(apiGroup, queries)
+	api.ProfileRoutes(apiGroup, queries)
 
 	return r
 }

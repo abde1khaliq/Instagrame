@@ -9,13 +9,15 @@ import (
 )
 
 type Querier interface {
-	CreateProfile(ctx context.Context, userID int32) (Profile, error)
+	CreateProfile(ctx context.Context) (Profile, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetSessionByToken(ctx context.Context, token string) (Session, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserById(ctx context.Context, id int32) (User, error)
+	GetUserProfileByUserID(ctx context.Context, id int32) (Profile, error)
 	UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error)
+	UpdateUserProfile(ctx context.Context, arg UpdateUserProfileParams) (Profile, error)
 }
 
 var _ Querier = (*Queries)(nil)

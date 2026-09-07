@@ -12,13 +12,14 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (username, full_name, email, password_hash)
-VALUES ($1, $2, $3, $4)
-RETURNING id, username, email, password_hash, created_at, updated_at, full_name
+INSERT INTO users (username, profile_id, full_name, email, password_hash)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, username, email, password_hash, created_at, updated_at, full_name, profile_id
 `
 
 type CreateUserParams struct {
 	Username     string `json:"username"`
+	ProfileID    int32  `json:"profile_id"`
 	FullName     string `json:"full_name"`
 	Email        string `json:"email"`
 	PasswordHash string `json:"password_hash"`
@@ -27,6 +28,7 @@ type CreateUserParams struct {
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.Username,
+		arg.ProfileID,
 		arg.FullName,
 		arg.Email,
 		arg.PasswordHash,
@@ -40,12 +42,13 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.FullName,
+		&i.ProfileID,
 	)
 	return i, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, username, email, password_hash, created_at, updated_at, full_name FROM users WHERE email = $1
+SELECT id, username, email, password_hash, created_at, updated_at, full_name, profile_id FROM users WHERE email = $1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -59,12 +62,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.FullName,
+		&i.ProfileID,
 	)
 	return i, err
 }
 
 const getUserById = `-- name: GetUserById :one
-SELECT id, username, email, password_hash, created_at, updated_at, full_name FROM users WHERE id = $1
+SELECT id, username, email, password_hash, created_at, updated_at, full_name, profile_id FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserById(ctx context.Context, id int32) (User, error) {
@@ -78,6 +82,7 @@ func (q *Queries) GetUserById(ctx context.Context, id int32) (User, error) {
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.FullName,
+		&i.ProfileID,
 	)
 	return i, err
 }
@@ -88,7 +93,7 @@ SET username = COALESCE($2, username),
     email = COALESCE($3, email),
     full_name = COALESCE($4, full_name)
 WHERE id = $1
-RETURNING id, username, email, password_hash, created_at, updated_at, full_name
+RETURNING id, username, email, password_hash, created_at, updated_at, full_name, profile_id
 `
 
 type UpdateUserParams struct {
@@ -114,6 +119,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.FullName,
+		&i.ProfileID,
 	)
 	return i, err
 }

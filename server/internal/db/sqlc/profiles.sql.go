@@ -7,19 +7,64 @@ package sqlc
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createProfile = `-- name: CreateProfile :one
-INSERT INTO profiles (user_id) VALUES ($1)
-RETURNING id, user_id, bio, birthday, created_at, updated_at
+INSERT INTO profiles DEFAULT VALUES
+RETURNING id, bio, birthday, created_at, updated_at
 `
 
-func (q *Queries) CreateProfile(ctx context.Context, userID int32) (Profile, error) {
-	row := q.db.QueryRow(ctx, createProfile, userID)
+func (q *Queries) CreateProfile(ctx context.Context) (Profile, error) {
+	row := q.db.QueryRow(ctx, createProfile)
 	var i Profile
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.Bio,
+		&i.Birthday,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getUserProfileByUserID = `-- name: GetUserProfileByUserID :one
+SELECT id, bio, birthday, created_at, updated_at FROM profiles WHERE id = $1
+`
+
+func (q *Queries) GetUserProfileByUserID(ctx context.Context, id int32) (Profile, error) {
+	row := q.db.QueryRow(ctx, getUserProfileByUserID, id)
+	var i Profile
+	err := row.Scan(
+		&i.ID,
+		&i.Bio,
+		&i.Birthday,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const updateUserProfile = `-- name: UpdateUserProfile :one
+UPDATE profiles
+SET bio = COALESCE($2, bio),
+    birthday = COALESCE($3, birthday)
+WHERE id = $1
+RETURNING id, bio, birthday, created_at, updated_at
+`
+
+type UpdateUserProfileParams struct {
+	ID       int32       `json:"id"`
+	Bio      pgtype.Text `json:"bio"`
+	Birthday pgtype.Date `json:"birthday"`
+}
+
+func (q *Queries) UpdateUserProfile(ctx context.Context, arg UpdateUserProfileParams) (Profile, error) {
+	row := q.db.QueryRow(ctx, updateUserProfile, arg.ID, arg.Bio, arg.Birthday)
+	var i Profile
+	err := row.Scan(
+		&i.ID,
 		&i.Bio,
 		&i.Birthday,
 		&i.CreatedAt,

@@ -9,12 +9,11 @@ import (
 )
 
 type Profile struct {
-	ID        int32              `json:"id"`
-	UserID    int32              `json:"user_id"`
-	Bio       pgtype.Text        `json:"bio"`
-	Birthday  pgtype.Date        `json:"birthday"`
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+	ID        int32            `json:"id"`
+	Bio       pgtype.Text      `json:"bio"`
+	Birthday  pgtype.Date      `json:"birthday"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
+	UpdatedAt pgtype.Timestamp `json:"updated_at"`
 }
 
 type Session struct {
@@ -33,4 +32,5 @@ type User struct {
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
 	UpdatedAt    pgtype.Timestamp `json:"updated_at"`
 	FullName     string           `json:"full_name"`
+	ProfileID    int32            `json:"profile_id"`
 }

@@ -17,7 +17,7 @@ func UserRoutes(r *gin.RouterGroup, queries *sqlc.Queries) {
 	authorized := r.Group("/users")
 	authorized.Use(middleware.RequireAuthentication(queries))
 	{
-		authorized.PATCH("/me", services.EditUser(queries))
-		authorized.GET("/me", services.GetMe(queries))
+		authorized.PATCH("/me", services.EditMyUser(queries))
+		authorized.GET("/me", services.GetMyUser(queries))
 	}
 }

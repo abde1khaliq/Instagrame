@@ -1,0 +1,2 @@
+ALTER TABLE profiles
+    DROP COLUMN user_id
