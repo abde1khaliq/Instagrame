@@ -13,14 +13,22 @@ func TestUserLoginWithValidData(t *testing.T) {
 	router, q, pool, ctx := SetupTest(t)
 	router.POST("/api/users/login", services.LoginUser(q))
 
+	var profileID int
+	err := pool.QueryRow(ctx,
+		`INSERT INTO profiles (bio) VALUES ($1) RETURNING id`,
+		"seed profile").Scan(&profileID)
+	if err != nil {
+		t.Fatalf("failed to seed profile: %v", err)
+	}
+
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("12345678"), bcrypt.DefaultCost)
 	if err != nil {
 		t.Fatalf("failed to hash password: %v", err)
 	}
 
 	_, err = pool.Exec(ctx,
-		`INSERT INTO users (username, email, full_name, password_hash, profile_id) VALUES ($1,$2,$3,$4,1)`,
-		"ahmed", "ahmed123@gmail.com", "Ahmed Mohamed", string(hashedPassword))
+		`INSERT INTO users (username, email, full_name, password_hash, profile_id) VALUES ($1,$2,$3,$4,$5)`,
+		"ahmed", "ahmed123@gmail.com", "Ahmed Mohamed", string(hashedPassword), profileID)
 	if err != nil {
 		t.Fatalf("failed to seed existing user: %v", err)
 	}
@@ -35,14 +43,22 @@ func TestUserLoginWithInvalidData(t *testing.T) {
 	router, q, pool, ctx := SetupTest(t)
 	router.POST("/api/users/login", services.LoginUser(q))
 
+	var profileID int
+	err := pool.QueryRow(ctx,
+		`INSERT INTO profiles (bio) VALUES ($1) RETURNING id`,
+		"seed profile").Scan(&profileID)
+	if err != nil {
+		t.Fatalf("failed to seed profile: %v", err)
+	}
+
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("12345678"), bcrypt.DefaultCost)
 	if err != nil {
 		t.Fatalf("failed to hash password: %v", err)
 	}
 
 	_, err = pool.Exec(ctx,
-		`INSERT INTO users (username, email, full_name, password_hash, profile_id) VALUES ($1,$2,$3,$4,1)`,
-		"ahmed", "ahmed123@gmail.com", "Ahmed Mohamed", string(hashedPassword))
+		`INSERT INTO users (username, email, full_name, password_hash, profile_id) VALUES ($1,$2,$3,$4,$5)`,
+		"ahmed", "ahmed123@gmail.com", "Ahmed Mohamed", string(hashedPassword), profileID)
 	if err != nil {
 		t.Fatalf("failed to seed existing user: %v", err)
 	}
