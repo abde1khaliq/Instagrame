@@ -38,11 +38,13 @@ jobs:
           sudo mv migrate /usr/local/bin/
 
       - name: Run migrations
-        run: migrate -path ./server/internal/db/migrations -database "$DATABASE_URL" up
+        working-directory: server
+        run: migrate -path ./internal/db/migrations -database "$DATABASE_URL" up
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/instagrame_test?sslmode=disable
 
       - name: Run tests
-        run: go test ./server/tests/... -v
+        run: go test ./tests/... -v
+        working-directory: server
         env:
-          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/instagrame_test?sslmode=disable
+            TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/instagrame_test?sslmode=disable
