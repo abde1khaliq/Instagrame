@@ -3,46 +3,48 @@
 import { Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export function ProfileHeader() {
-  const [username, setUsername] = useState();
-  const [fullName, setFullName] = useState();
-  const [bio, setBio] = useState();
+interface ProfileHeaderProps {
+  onEditProfile?: () => void;
+}
+
+export function ProfileHeader({ onEditProfile }: ProfileHeaderProps) {
+  const [username, setUsername] = useState<string>("");
+  const [fullName, setFullName] = useState<string>("");
+  const [bio, setBio] = useState<string>("");
 
   useEffect(() => {
     async function GetUserData() {
-      let Userresponse = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/me`,
-        {
-          method: "GET",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+      try {
+        const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "";
+        const [Userresponse, Profileresponse] = await Promise.all([
+          fetch(`${backendUrl}/api/users/me`, {
+            method: "GET",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          }),
+          fetch(`${backendUrl}/api/profiles/me`, {
+            method: "GET",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          }),
+        ]);
 
-      let Profileresponse = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/me`,
-        {
-          method: "GET",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+        if (Userresponse.ok) {
+          const data = await Userresponse.json();
+          setUsername(data.username || "");
+          setFullName(data.full_name || "");
+        }
 
-      if (Userresponse.ok) {
-        const data = await Userresponse.json();
-        console.log(data);
-        setUsername(data.username);
-        setFullName(data.full_name);
-      }
-
-      if (Profileresponse.ok) {
-        const data = await Profileresponse.json()
-        console.log(data)
-        setBio(data.bio)
+        if (Profileresponse.ok) {
+          const data = await Profileresponse.json();
+          setBio(data.bio || "");
+        }
+      } catch (err) {
+        console.error("Failed to fetch user or profile data", err);
       }
     }
     GetUserData();
-  });
+  }, []);
 
   return (
     <header className="flex flex-col gap-6">
@@ -75,7 +77,12 @@ export function ProfileHeader() {
         <div className="flex flex-col gap-2 pt-2">
           <div className="flex items-center gap-4">
             <h1 className="text-xl text-foreground">{username}</h1>
-            <button aria-label="Settings" className="text-foreground">
+            <button
+              type="button"
+              onClick={onEditProfile}
+              aria-label="Settings"
+              className="text-foreground transition-colors hover:text-muted-foreground"
+            >
               <Settings className="size-5" strokeWidth={1.5} />
             </button>
           </div>
@@ -99,10 +106,17 @@ export function ProfileHeader() {
 
       {/* Actions */}
       <div className="flex gap-2">
-        <button className="flex-1 rounded-lg bg-surface-raised py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="flex-1 rounded-lg bg-surface-raised py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+        >
           Edit profile
         </button>
-        <button className="flex-1 rounded-lg bg-surface-raised py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+        <button
+          type="button"
+          className="flex-1 rounded-lg bg-surface-raised py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+        >
           View archive
         </button>
       </div>
