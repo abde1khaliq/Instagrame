@@ -1,10 +1,10 @@
 const stories = [
-  { name: "_" },
-  { name: "_" },
-  { name: "_" },
-  { name: "_" },
-  { name: "_" },
-  { name: "_" },
+  { name: "a" },
+  { name: "b" },
+  { name: "c" },
+  { name: "d" },
+  { name: "e" },
+  { name: "f" },
 ];
 
 export function StoryRail() {
