@@ -1,4 +1,4 @@
-import HomePage from "@/components/HomePage";
+import HomePageComponent from "@/components/home/HomePage";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -10,5 +10,5 @@ export default async function Index() {
     redirect('/login');
   }
 
-  return <HomePage/>;
+  return <HomePageComponent/>;
 }

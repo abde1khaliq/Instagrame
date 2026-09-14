@@ -20,6 +20,6 @@ const ProfileComponent = () => {
       </main>
     </div>
   );
-}
+};
 
 export default ProfileComponent;

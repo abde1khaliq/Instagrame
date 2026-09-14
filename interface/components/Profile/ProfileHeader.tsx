@@ -1,6 +1,49 @@
+"use client";
+
 import { Settings } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export function ProfileHeader() {
+  const [username, setUsername] = useState();
+  const [fullName, setFullName] = useState();
+  const [bio, setBio] = useState();
+
+  useEffect(() => {
+    async function GetUserData() {
+      let Userresponse = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/me`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+
+      let Profileresponse = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profiles/me`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+
+      if (Userresponse.ok) {
+        const data = await Userresponse.json();
+        console.log(data);
+        setUsername(data.username);
+        setFullName(data.full_name);
+      }
+
+      if (Profileresponse.ok) {
+        const data = await Profileresponse.json()
+        console.log(data)
+        setBio(data.bio)
+      }
+    }
+    GetUserData();
+  });
+
   return (
     <header className="flex flex-col gap-6">
       <div className="flex items-start gap-8">
@@ -31,12 +74,12 @@ export function ProfileHeader() {
         {/* Identity */}
         <div className="flex flex-col gap-2 pt-2">
           <div className="flex items-center gap-4">
-            <h1 className="text-xl text-foreground">abde1khaliq._</h1>
+            <h1 className="text-xl text-foreground">{username}</h1>
             <button aria-label="Settings" className="text-foreground">
               <Settings className="size-5" strokeWidth={1.5} />
             </button>
           </div>
-          <p className="text-base text-foreground">احمد</p>
+          <p className="text-base text-foreground">{fullName}</p>
           <div className="flex items-center gap-8 text-base">
             <span className="text-muted-foreground">
               <strong className="font-semibold text-foreground">0</strong> posts
@@ -50,10 +93,7 @@ export function ProfileHeader() {
               following
             </span>
           </div>
-          <p className="mt-2 text-sm text-foreground">
-            وأن لَيسَ لِلإِنسانِ إِلّا مَا سَعَى
-          </p>
-          <p className="text-sm text-foreground">millionaire soon</p>
+          <p className="mt-2 text-sm text-foreground">{bio || "No bio yet."}</p>
         </div>
       </div>
 
