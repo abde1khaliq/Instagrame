@@ -184,3 +184,24 @@ func GetMyUser(queries *sqlc.Queries) gin.HandlerFunc {
 		c.JSON(http.StatusOK, user)
 	}
 }
+
+func GetAllUsers(queries *sqlc.Queries) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		users, err := queries.GetAllUsers(c.Request.Context())
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch users"})
+			return
+		}
+
+		for i := range users {
+			users[i].PasswordHash = ""
+		}
+
+		if users == nil {
+			users = []sqlc.User{}
+		}
+
+		c.JSON(http.StatusOK, users)
+	}
+}
+

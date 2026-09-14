@@ -16,3 +16,7 @@ SET username = COALESCE(sqlc.narg('username'), username),
     full_name = COALESCE(sqlc.narg('full_name'), full_name)
 WHERE id = $1
 RETURNING *;
+
+-- name: GetAllUsers :many
+SELECT id, username, email, password_hash, created_at, updated_at, full_name, profile_id FROM users
+ORDER BY created_at DESC;

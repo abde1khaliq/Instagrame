@@ -17,7 +17,7 @@ import Link from "next/link";
 
 const navItems = [
   { icon: Home, label: "Home", link: "/" },
-  { icon: Search, label: "Search", link: "/" },
+  { icon: Search, label: "Search", link: "/search" },
   { icon: Clapperboard, label: "Reels", link: "/" },
   { icon: Send, label: "Messages", link: "/", badge: 1 },
   { icon: Heart, label: "Notifications", link: "/" },
